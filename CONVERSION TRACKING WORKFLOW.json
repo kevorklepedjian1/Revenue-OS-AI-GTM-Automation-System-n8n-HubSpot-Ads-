@@ -1,0 +1,124 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "conversion",
+        "options": {}
+      },
+      "id": "924d512c-e772-4d25-b631-75794534d64c",
+      "name": "Conversion Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -112,
+        176
+      ],
+      "typeVersion": 2.1,
+      "webhookId": "e636df77-3312-440f-b158-4ae3e8324a01"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#important",
+          "mode": "name"
+        },
+        "text": "{{$json.email}} closed ${{$json.revenue}}",
+        "otherOptions": {}
+      },
+      "id": "8f6135b2-478b-4f4a-8323-7dcbe4f7709a",
+      "name": "Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        304,
+        176
+      ],
+      "typeVersion": 2.4,
+      "webhookId": "e4ae59e8-3ae7-45b0-a513-8924342626ed",
+      "credentials": {
+        "slackApi": {
+          "id": "5I6INEGm0oXvDxNw",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "managerCustomerId": "93752738938",
+        "clientCustomerId": "02138326458",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.googleAds",
+      "typeVersion": 1,
+      "position": [
+        144,
+        112
+      ],
+      "id": "79ed83a8-0cdd-4fa6-ac3a-e6ded9639f74",
+      "name": "Get many campaigns",
+      "credentials": {
+        "googleAdsOAuth2Api": {
+          "id": "3UzPSixv3gt9MF8Y",
+          "name": "Google Ads account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "graphApiVersion": "v23.0",
+        "node": "me",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        128,
+        320
+      ],
+      "id": "2f668b93-b5f0-48ee-a9fd-7554794f2c4a",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "mAmjQsB3qqtAXfUh",
+          "name": "Facebook Graph account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Conversion Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get many campaigns",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many campaigns": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd5d296b1d5dc67448ebfd03a5b2f94409cfdc03be902c645243b3db4e58157c"
+  }
+}

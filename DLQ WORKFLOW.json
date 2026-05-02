@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "b3901f85-6c00-4c61-afa8-effc7b6980e0",
+      "name": "Execute Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -112,
+        96
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO dlq_leads (payload, error_reason) VALUES ('{{$json}}', 'Invalid email');",
+        "options": {}
+      },
+      "id": "b15fbb1f-36e3-4152-849b-a65da05754db",
+      "name": "Store DLQ",
+      "type": "n8n-nodes-base.postgres",
+      "position": [
+        96,
+        96
+      ],
+      "typeVersion": 2.6,
+      "credentials": {
+        "postgres": {
+          "id": "nXcJysyxfs3rS5u2",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#general",
+          "mode": "name"
+        },
+        "text": "🚨 DLQ Lead: {{$json}}",
+        "otherOptions": {}
+      },
+      "id": "346e88bf-a8c3-483c-bcb4-4b198daa753c",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        288,
+        96
+      ],
+      "typeVersion": 2.4,
+      "webhookId": "59fc4d13-8b44-4c81-a57a-5211ab197e85",
+      "credentials": {
+        "slackApi": {
+          "id": "5I6INEGm0oXvDxNw",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Execute Trigger": {
+      "main": [
+        [
+          {
+            "node": "Store DLQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store DLQ": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd5d296b1d5dc67448ebfd03a5b2f94409cfdc03be902c645243b3db4e58157c"
+  }
+}

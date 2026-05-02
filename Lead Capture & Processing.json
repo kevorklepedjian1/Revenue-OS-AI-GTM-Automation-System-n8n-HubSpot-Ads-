@@ -1,0 +1,277 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#test",
+          "mode": "name"
+        },
+        "text": "🔥 {{$json.fullName}} (Score: {{$json.score}})",
+        "otherOptions": {}
+      },
+      "id": "2b2f1776-ee42-44a2-a7b1-dfdbe4ece928",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1344,
+        -32
+      ],
+      "typeVersion": 2.4,
+      "webhookId": "06228f9c-3a8d-4212-9fb7-2fafe1f5cde9",
+      "credentials": {
+        "slackApi": {
+          "id": "5I6INEGm0oXvDxNw",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO leads (email, full_name, utm_source, utm_campaign, score) VALUES ({{$json.email}}, {{$json.fullName}}, {{$json.utm_source}}, {{$json.utm_campaign}}, {{$json.score}});",
+        "options": {}
+      },
+      "id": "3edddbf6-b74c-4138-9b5b-a6bb0ffc95d9",
+      "name": "Store Lead (Postgres)",
+      "type": "n8n-nodes-base.postgres",
+      "position": [
+        1136,
+        -32
+      ],
+      "typeVersion": 2.6,
+      "credentials": {
+        "postgres": {
+          "id": "nXcJysyxfs3rS5u2",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{$json.email}}",
+        "additionalFields": {},
+        "options": {}
+      },
+      "id": "698cf4cd-5574-4a3c-b5d6-119909740d88",
+      "name": "Create Contact (HubSpot)",
+      "type": "n8n-nodes-base.hubspot",
+      "position": [
+        944,
+        -32
+      ],
+      "typeVersion": 2.2,
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "dOsDSOB10CmE3sW8",
+          "name": "HubSpot account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "let score = 0;\nif ($json.company?.metrics?.employees > 50) score += 20;\nif ($json.title?.toLowerCase().includes('ceo')) score += 30;\nif ($json.utm_source === 'google') score += 10;\n$json.score = score;\nreturn $json;"
+      },
+      "id": "91a66dd6-01d9-45f1-b0a0-d509d86975e5",
+      "name": "Lead Scoring",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        736,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "4qq7hbDaZB896IHm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/4qq7hbDaZB896IHm",
+          "cachedResultName": "DLQ WORKFLOW"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "id": "879e45f8-8a6a-4cf2-a066-91722589e6c4",
+      "name": "Send to DLQ",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        544,
+        176
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.email}}",
+              "operation": "contains",
+              "value2": "@"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f5027d3b-6ba7-4be1-a6ef-553d53f483ed",
+      "name": "Validate Email",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        336,
+        -32
+      ],
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a555ba7d-e3ed-46a2-8094-709951b80e8d",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        144,
+        -32
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-capture",
+        "options": {}
+      },
+      "id": "49737293-7ff3-471d-862f-209a2bb1641f",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -64,
+        -32
+      ],
+      "typeVersion": 2.1,
+      "webhookId": "cb3a1266-df2a-4a50-a8db-220eabd21ffa"
+    },
+    {
+      "parameters": {
+        "domain": ".env",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.clearbit",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -32
+      ],
+      "id": "b94d9432-4034-4842-bc73-576a24168172",
+      "name": "Enrich a company",
+      "credentials": {
+        "clearbitApi": {
+          "id": "2JfkxeJGzM17E9lP",
+          "name": "Clearbit account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Store Lead (Postgres)": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Contact (HubSpot)": {
+      "main": [
+        [
+          {
+            "node": "Store Lead (Postgres)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Scoring": {
+      "main": [
+        [
+          {
+            "node": "Create Contact (HubSpot)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Email": {
+      "main": [
+        [
+          {
+            "node": "Enrich a company",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send to DLQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Validate Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich a company": {
+      "main": [
+        [
+          {
+            "node": "Lead Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd5d296b1d5dc67448ebfd03a5b2f94409cfdc03be902c645243b3db4e58157c"
+  }
+}

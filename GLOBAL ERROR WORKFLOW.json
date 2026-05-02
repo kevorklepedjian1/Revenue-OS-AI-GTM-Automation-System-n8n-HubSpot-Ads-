@@ -1,0 +1,60 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d3ec7637-cb43-45b0-8d9a-3deba90f41fa",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        -96,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#errors",
+          "mode": "name"
+        },
+        "text": "🚨 {{$json.workflow.name}} failed: {{$json.error.message}}",
+        "otherOptions": {}
+      },
+      "id": "f0287658-3434-4932-91b5-58eab59000e6",
+      "name": "Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        112,
+        -16
+      ],
+      "typeVersion": 2.4,
+      "webhookId": "1e7e4acd-de43-4607-bb51-b622900b7efa",
+      "credentials": {
+        "slackApi": {
+          "id": "5I6INEGm0oXvDxNw",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fd5d296b1d5dc67448ebfd03a5b2f94409cfdc03be902c645243b3db4e58157c"
+  }
+}
