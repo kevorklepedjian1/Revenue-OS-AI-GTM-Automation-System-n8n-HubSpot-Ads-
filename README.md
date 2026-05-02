@@ -1,33 +1,48 @@
-# 🚀 AI GTM Automation Engine (n8n Workflows)
+# 🚀 Revenue OS — AI GTM Automation Engine (n8n) 
 
-⭐ If you like this project, please star the repo  
-👉 It helps a lot and supports the work
+⭐ If you find this useful, please **star the repo**
+It helps a lot and supports the project.
 
 ---
 
-A production-grade **Lead-to-Revenue automation system** built with n8n.  
-This system automates the full GTM pipeline:
+## ⚠️ Most GTM systems are broken
 
-- Lead capture → enrichment → scoring → CRM sync → storage → alerts  
-- Conversion tracking → ad platform attribution  
-- Dead Letter Queue (DLQ) for failed leads  
-- Global error monitoring across all workflows  
+Most teams rely on:
+
+* Zapier chains that break silently
+* Manual CRM updates
+* No error tracking
+* No attribution visibility
+
+This project fixes that.
+
+---
+
+# 💡 What this is
+
+A **production-grade GTM automation system** built with n8n.
+
+It turns raw traffic into a fully tracked revenue pipeline:
+
+> Lead → Enrich → Score → CRM → Store → Notify → Attribute → Monitor
 
 ---
 
 # 📦 Folder Structure
+
+```
 /workflows
 ├── Lead Capture & Processing.json
 ├── CONVERSION TRACKING WORKFLOW.json
 ├── DLQ WORKFLOW.json
 ├── GLOBAL ERROR WORKFLOW.json
-
+```
 
 ---
 
 # 🧠 System Overview
 
-This system is split into **4 independent production workflows**:
+This system is split into **4 production workflows**:
 
 ---
 
@@ -35,26 +50,26 @@ This system is split into **4 independent production workflows**:
 
 📄 `Lead Capture & Processing.json`
 
-### Flow
+## Flow
 
 Webhook → Normalize → Validate → Enrich → Score → CRM → Database → Slack
 
-### What it does
+## What it does
 
-- Captures incoming leads via webhook
-- Normalizes & cleans data
-- Validates email format
-- Enriches company/person data (Clearbit)
-- Calculates lead scoring
-- Pushes to HubSpot CRM
-- Stores in Postgres
-- Sends Slack alerts for sales visibility
+* Captures incoming leads via webhook
+* Normalizes & cleans data
+* Validates email format
+* Enriches company/person data (Clearbit)
+* Calculates lead scoring
+* Pushes to HubSpot CRM
+* Stores in Postgres
+* Sends Slack alerts for sales visibility
 
-### Output
+## Output
 
-- Clean structured lead
-- Scored and ready for sales
-- Persisted in database + CRM
+* Clean structured lead
+* Scored & sales-ready
+* Persisted in CRM + database
 
 ---
 
@@ -62,22 +77,23 @@ Webhook → Normalize → Validate → Enrich → Score → CRM → Database →
 
 📄 `CONVERSION TRACKING WORKFLOW.json`
 
-### Flow
+## Flow
 
-Webhook → Google Ads + Meta → Slack alert
+Webhook → Google Ads → Meta Ads → Slack
 
-### What it does
+## What it does
 
-- Receives conversion events (purchase / signup / deal closed)
-- Sends attribution data to:
-  - Google Ads
-  - Meta (Facebook Ads)
-- Notifies team in Slack
+* Tracks conversion events (purchase / signup / closed deal)
+* Sends attribution to:
 
-### Output
+  * Google Ads
+  * Meta (Facebook Ads)
+* Notifies sales team in real-time
 
-- Ad platform conversion tracking
-- Real-time revenue visibility
+## Output
+
+* Accurate ad attribution
+* Real-time revenue tracking
 
 ---
 
@@ -85,22 +101,22 @@ Webhook → Google Ads + Meta → Slack alert
 
 📄 `DLQ WORKFLOW.json`
 
-### Flow
+## Flow
 
 Failed lead → Store in Postgres → Slack alert
 
-### What it does
+## What it does
 
-- Captures invalid or failed leads
-- Stores raw payload for debugging
-- Logs error reason
-- Sends alert to team channel
+* Captures invalid or failed leads
+* Stores raw payload for debugging
+* Logs error reason
+* Alerts team immediately
 
-### Purpose
+## Output
 
-- Prevents data loss
-- Enables debugging of bad inputs
-- Acts as system safety net
+* No lost data
+* Debuggable failure pipeline
+* System reliability layer
 
 ---
 
@@ -108,53 +124,45 @@ Failed lead → Store in Postgres → Slack alert
 
 📄 `GLOBAL ERROR WORKFLOW.json`
 
-### Flow
+## Flow
 
 Any workflow failure → Slack alert
 
-### What it does
+## What it does
 
-- Captures ALL workflow errors in n8n
-- Sends structured alerts:
-  - Workflow name
-  - Error message
-- Provides full system observability
+* Captures ALL n8n workflow errors
+* Sends structured alerts:
 
-### Purpose
+  * Workflow name
+  * Error message
+* Enables full system observability
 
-- Production monitoring layer
-- Prevents silent failures
+## Output
+
+* No silent failures
+* Full production monitoring
 
 ---
 
 # ⚙️ Architecture Principles
 
-### ✅ Separation of concerns
-Each workflow is independent
-
-### ✅ Observability first
-Errors + DLQ fully tracked
-
-### ✅ CRM + Database sync
-Single source of truth
-
-### ✅ Scalable design
-Each workflow can scale independently
-
-### ✅ Production safety
-No silent failures in the system
+✔ Modular workflows (no tight coupling)
+✔ Observability-first design
+✔ CRM + database synchronization
+✔ Failure-safe architecture (DLQ + global errors)
+✔ Scalable GTM infrastructure
 
 ---
 
 # 🧱 Tech Stack
 
-- n8n (workflow orchestration)
-- Postgres (data storage)
-- HubSpot (CRM)
-- Clearbit (enrichment)
-- Slack (alerts)
-- Google Ads API (conversion tracking)
-- Meta Ads API (conversion tracking)
+* n8n (automation engine)
+* Postgres (data storage)
+* HubSpot (CRM)
+* Clearbit (enrichment)
+* Slack (alerts)
+* Google Ads API (attribution)
+* Meta Ads API (attribution)
 
 ---
 
@@ -162,45 +170,54 @@ No silent failures in the system
 
 1. Import all workflows into n8n
 2. Configure credentials:
-   - HubSpot
-   - Postgres
-   - Slack
-   - Clearbit
-   - Google Ads
-   - Meta API
+
+   * HubSpot
+   * Postgres
+   * Slack
+   * Clearbit
+   * Google Ads
+   * Meta Ads
 3. Activate workflows
-4. Start sending leads:
+4. Send leads to:
 
+```
 POST /lead-capture
-
-
----
-
-# 📊 What This System Replaces
-
-- Zapier automation chains  
-- Manual lead handling  
-- Fragmented GTM tools  
-- Basic CRM pipelines  
+```
 
 ---
 
-# 💡 Why This Matters
+# 📊 What This Replaces
 
-This is a **real GTM automation engine**, not just workflows:
+* Zapier automation chains
+* Manual lead processing
+* Fragmented GTM tooling
+* Basic CRM-only pipelines
 
-- Every lead is tracked
-- Every failure is captured
-- Every conversion is attributed
-- Every action is observable
+---
+
+# 💡 Why this matters
+
+This is not “just automation”.
+
+This is a **revenue infrastructure layer**:
+
+* Every lead is tracked
+* Every failure is captured
+* Every conversion is attributed
+* Every action is observable
 
 ---
 
 # 🔥 Contact
 
-📧 Email: **kevorklepedian1@gmail.com**  
+📧 Email: **[kevorklepedian1@gmail.com](mailto:kevorklepedian1@gmail.com)**
 🔗 LinkedIn: https://www.linkedin.com/in/kevork-lepedjian/
 
 ---
 
-Built as part of a scalable GTM automation system using n8n.
+# ⭐ Final note
+
+If you’re building GTM systems, automation pipelines, or AI workflows —
+this is the foundation most companies are missing.
+
+Star the repo if you want more systems like this.
